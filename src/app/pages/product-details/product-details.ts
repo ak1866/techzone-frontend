@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 
@@ -11,52 +11,55 @@ import { CartService } from '../../core/services/cart';
   standalone: true,
   imports: [CommonModule, RouterLink],
   templateUrl: './product-details.html',
-  styleUrl: './product-details.scss'  
+  styleUrl: './product-details.scss'
 })
 export class ProductDetails implements OnInit {
-
-  product?: Product;
-  quantity = 1;
+  product = signal<Product | undefined>(undefined);
+  loading = signal<boolean>(true);
+  quantity = signal<number>(1);
 
   constructor(
     private route: ActivatedRoute,
     private productService: ProductService,
-    private cartService: CartService,
-    private cdr: ChangeDetectorRef
+    private cartService: CartService
   ) {}
 
   ngOnInit(): void {
-    const id = Number(this.route.snapshot.paramMap.get('id'));
+    this.route.paramMap.subscribe((params) => {
+      const id = Number(params.get('id'));
+      this.loading.set(true);
+      this.quantity.set(1);
 
-    this.productService.getProductById(id).subscribe({
-      next: (data) => {
-        this.product = data;
-        this.cdr.detectChanges();
-      },
-            error: (err: any) => console.error('Error fetching product details:', err)
-
+      this.productService.getProductById(id).subscribe({
+        next: (data) => {
+          this.product.set(data);
+          this.loading.set(false);
+        },
+        error: (err: any) => {
+          console.error('Error fetching product details:', err);
+          this.product.set(undefined);
+          this.loading.set(false);
+        }
+      });
     });
   }
 
   increaseQuantity(): void {
-    this.quantity++;
+    this.quantity.update((q) => q + 1);
   }
 
   decreaseQuantity(): void {
-    if (this.quantity > 1) {
-      this.quantity--;
-    }
+    this.quantity.update((q) => (q > 1 ? q - 1 : 1));
   }
 
   addToCart(): void {
-    if (this.product) {
-      this.cartService.addToCart(this.product, this.quantity);
+    const current = this.product();
+    if (current) {
+      this.cartService.addToCart(current, this.quantity());
     }
   }
 
   buyNow(): void {
-    if (this.product) {
-      this.cartService.addToCart(this.product, this.quantity);
-    }
+    this.addToCart();
   }
 }
