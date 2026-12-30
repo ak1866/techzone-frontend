@@ -54,7 +54,9 @@
 
         <div
           class="product-card"
-          *ngFor="let product of filteredProducts">
+          *ngFor="let product of filteredProducts"
+          [routerLink]="['/products', product.id]"
+          style="cursor: pointer;">
 
           <img
             [src]="product.image"
@@ -83,20 +85,21 @@
 
             <a
               [routerLink]="['/products', product.id]"
+              (click)="$event.stopPropagation()"
               class="view-details-btn">
               View Details
             </a>
 
             <button
               class="cart-btn"
-              (click)="addToCart(product)">
+              (click)="$event.stopPropagation(); addToCart(product)">
               <i class="bi bi-cart3"></i>
               Add to Cart
             </button>
 
             <button
               class="wishlist-btn"
-              (click)="addToWishlist(product)">
+              (click)="$event.stopPropagation(); addToWishlist(product)">
               <i class="bi bi-heart"></i>
               Wishlist
             </button>

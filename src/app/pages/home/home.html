@@ -34,13 +34,17 @@
     <p>Explore our most popular electronics</p>
   </div>
   <div class="product-grid">
-    <div class="product-card" *ngFor="let product of bestSellingProducts()">
+    <div
+      class="product-card"
+      *ngFor="let product of bestSellingProducts()"
+      [routerLink]="['/products', product.id]"
+      style="cursor: pointer;">
       <img [src]="product.image" [alt]="product.name">
       <div class="product-info">
         <span class="product-category">{{ product.category }}</span>
         <h3>{{ product.name }}</h3>
         <div class="price">₹{{ product.price | number }}</div>
-        <button (click)="addToCart(product)">Add to Cart</button>
+        <button (click)="$event.stopPropagation(); addToCart(product)">Add to Cart</button>
       </div>
     </div>
   </div>
