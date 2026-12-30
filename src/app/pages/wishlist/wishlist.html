@@ -1,0 +1,25 @@
+<section class="wishlist-page">
+  <h1>My Wishlist</h1>
+
+  <div *ngIf="wishlistService.getWishlistItems().length === 0" class="empty-wishlist">
+    <p>Your wishlist is empty.</p>
+    <a routerLink="/products">Explore Products</a>
+  </div>
+
+  <div class="wishlist-grid" *ngIf="wishlistService.getWishlistItems().length > 0">
+    <div class="wishlist-card" *ngFor="let product of wishlistService.getWishlistItems()">
+      <img [src]="product.image" [alt]="product.name">
+
+      <div class="wishlist-info">
+        <span class="brand">{{ product.brand }}</span>
+        <h3>{{ product.name }}</h3>
+        <p class="price">₹{{ product.price | number }}</p>
+
+        <div class="actions">
+          <button (click)="moveToCart(product)">Move to Cart</button>
+          <button (click)="wishlistService.removeFromWishlist(product.id)">Remove</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

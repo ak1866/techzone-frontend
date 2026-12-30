@@ -1,0 +1,100 @@
+<!-- 3. src/app/shared/header/header.html -->
+<div class="top-bar">
+  Free Delivery on Orders Above ₹999 | Latest Electronics at Best Prices
+</div>
+
+<header class="main-header">
+
+  <div class="logo">
+    <a routerLink="/">TECHZONE</a>
+  </div>
+
+  <div class="search-box">
+    <input
+      type="text"
+      placeholder="Search mobiles, laptops, headphones..."
+      #searchInput
+      (keyup.enter)="searchProducts(searchInput.value)"
+    >
+
+    <button (click)="searchProducts(searchInput.value)">
+      <i class="bi bi-search"></i>
+    </button>
+  </div>
+
+  <div class="header-actions">
+
+    <a *ngIf="!authService.isLoggedIn()" routerLink="/login">
+      <i class="bi bi-person"></i>
+      <span>Account</span>
+    </a>
+
+    <ng-container *ngIf="authService.isLoggedIn()">
+      <a *ngIf="authService.isAdmin()" routerLink="/admin">
+        <i class="bi bi-speedometer2"></i>
+        <span>Admin</span>
+      </a>
+
+      <a routerLink="/">
+        <i class="bi bi-person-check"></i>
+        <span>Hi, {{ authService.getCurrentUser()?.fullName }}</span>
+      </a>
+
+      <a href="javascript:void(0)" (click)="logout()">
+        <i class="bi bi-box-arrow-right"></i>
+        <span>Logout</span>
+      </a>
+    </ng-container>
+
+    <a routerLink="/wishlist">
+      <i class="bi bi-heart"></i>
+      <span>Wishlist</span>
+    </a>
+
+    <a routerLink="/cart">
+      <i class="bi bi-cart3"></i>
+      <span>Cart ({{ cartService.getCartCount() }})</span>
+    </a>
+
+  </div>
+
+</header>
+
+<nav class="category-nav">
+
+  <a routerLink="/products"
+     [queryParams]="{category: 'All'}">
+    All Products
+  </a>
+
+  <a routerLink="/products"
+     [queryParams]="{category: 'Mobiles'}">
+    Mobiles
+  </a>
+
+  <a routerLink="/products"
+     [queryParams]="{category: 'Laptops'}">
+    Laptops
+  </a>
+
+  <a routerLink="/products"
+     [queryParams]="{category: 'Televisions'}">
+    Televisions
+  </a>
+
+  <a routerLink="/products"
+     [queryParams]="{category: 'Headphones'}">
+    Headphones
+  </a>
+
+  <a routerLink="/products"
+     [queryParams]="{category: 'Smart Watches'}">
+    Smart Watches
+  </a>
+
+  <a routerLink="/products"
+     [queryParams]="{category: 'Accessories'}">
+    Accessories
+  </a>
+
+</nav>

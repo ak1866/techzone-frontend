@@ -1,0 +1,84 @@
+
+<div class="cart-page">
+
+  <h1>My Shopping Cart</h1>
+
+  <div *ngIf="cartItems.length > 0; else emptyCart"
+       class="cart-container">
+
+    <div class="cart-products">
+
+      <div class="cart-item" *ngFor="let item of cartItems">
+
+        <img [src]="item.product.image"
+             [alt]="item.product.name">
+
+        <div class="item-details">
+
+          <h3>{{ item.product.name }}</h3>
+
+          <p>{{ item.product.brand }}</p>
+
+          <h3>₹{{ item.product.price | number }}</h3>
+
+          <div class="quantity">
+
+            <button (click)="decreaseQuantity(item)">−</button>
+
+            <span>{{ item.quantity }}</span>
+
+            <button (click)="increaseQuantity(item)">+</button>
+
+          </div>
+
+          <button class="remove-btn"
+                  (click)="removeItem(item.product.id)">
+            Remove
+          </button>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <div class="order-summary">
+
+      <h2>Order Summary</h2>
+
+      <div class="summary-row">
+        <span>Subtotal</span>
+        <span>₹{{ subtotal | number }}</span>
+      </div>
+
+      <div class="summary-row">
+        <span>Delivery</span>
+        <span>FREE</span>
+      </div>
+
+      <hr>
+
+      <div class="summary-row total">
+        <span>Total</span>
+        <span>₹{{ subtotal | number }}</span>
+      </div>
+
+      <button class="checkout-btn" routerLink="/checkout">
+          Proceed to Checkout
+      </button>
+
+    </div>
+
+  </div>
+
+  <ng-template #emptyCart>
+
+    <div class="empty-cart">
+      <h2>Your cart is empty!</h2>
+      <p>Add some products to continue shopping.</p>
+      <a routerLink="/products">Continue Shopping</a>
+    </div>
+
+  </ng-template>
+
+</div>

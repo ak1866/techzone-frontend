@@ -1,0 +1,110 @@
+
+<div *ngIf="product; else notFound" class="details-page">
+
+  <div class="breadcrumb">
+    <a routerLink="/">Home</a> /
+    <a routerLink="/products">{{ product.category }}</a> /
+    {{ product.name }}
+  </div>
+
+  <div class="product-details-container">
+
+    <div class="product-image">
+      <img [src]="product.image" [alt]="product.name">
+    </div>
+
+    <div class="product-information">
+
+      <span class="brand">{{ product.brand }}</span>
+
+      <h1>{{ product.name }}</h1>
+
+      <div class="rating">
+        ⭐ {{ product.rating }}
+        <span>({{ product.reviews }} Reviews)</span>
+      </div>
+
+      <div class="price-section">
+
+        <span class="current-price">
+          ₹{{ product.price | number }}
+        </span>
+
+        <span class="original-price">
+          ₹{{ product.originalPrice | number }}
+        </span>
+
+        <span class="discount">
+          {{ ((product.originalPrice - product.price) /
+          product.originalPrice * 100) | number:'1.0-0' }}% OFF
+        </span>
+
+      </div>
+
+      <p class="description">
+        {{ product.description }}
+      </p>
+
+      <h3>Key Features</h3>
+
+      <ul>
+        <li *ngFor="let feature of product.features">
+          {{ feature }}
+        </li>
+      </ul>
+
+      <div class="quantity-section">
+
+        <span>Quantity:</span>
+
+        <button (click)="decreaseQuantity()">−</button>
+
+        <span class="quantity">{{ quantity }}</span>
+
+        <button (click)="increaseQuantity()">+</button>
+
+      </div>
+
+      <div class="action-buttons">
+
+        <button class="cart-button" (click)="addToCart()">
+          <i class="bi bi-cart3"></i>
+          Add to Cart
+        </button>
+
+        
+
+      </div>
+
+      <div class="delivery-info">
+        <p><i class="bi bi-truck"></i> Free Delivery Available</p>
+        <p><i class="bi bi-shield-check"></i> Secure Payment</p>
+        <p><i class="bi bi-arrow-repeat"></i> Easy Returns</p>
+      </div>
+
+    </div>
+
+  </div>
+
+  <div class="specifications">
+
+    <h2>Product Specifications</h2>
+
+    <table>
+      <tr *ngFor="let spec of product.specifications">
+        <td>{{ spec.key }}</td>
+        <td>{{ spec.value }}</td>
+      </tr>
+    </table>
+
+  </div>
+
+</div>
+
+<ng-template #notFound>
+  <div class="not-found">
+    <h2>Product Not Found</h2>
+    <p>Sorry, this product is unavailable.</p>
+    <a routerLink="/products">Browse Products</a>
+  </div>
+</ng-template>
