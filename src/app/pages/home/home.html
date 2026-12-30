@@ -1,140 +1,47 @@
-
 <!-- HERO SECTION -->
 <section class="hero">
-
   <div class="hero-content">
     <span class="offer-tag">BIG ELECTRONICS SALE</span>
-
     <h1>Upgrade Your<br>Digital Lifestyle</h1>
-
-    <p>
-      Discover the latest smartphones, laptops,
-      headphones and smart gadgets.
-    </p>
-
-    <button class="shop-btn" routerLink="/products">
-      Shop Now <i class="bi bi-arrow-right"></i>
-    </button>
+    <p>Discover the latest smartphones, laptops, headphones and smart gadgets.</p>
+    <button class="shop-btn" routerLink="/products">Shop Now <i class="bi bi-arrow-right"></i></button>
   </div>
-
   <div class="hero-image">
-    <img
-      src="https://images.unsplash.com/photo-1498049794561-7780e7231661?w=900"
-      alt="Latest electronics collection">
+    <img src="https://images.unsplash.com/photo-1498049794561-7780e7231661?w=900" alt="Latest electronics collection">
   </div>
-
 </section>
-
 
 <!-- CATEGORY SECTION -->
 <section class="category-section">
-
   <div class="section-heading">
     <h2>Shop By Category</h2>
     <p>Find the perfect electronics for your lifestyle</p>
   </div>
-
   <div class="category-grid">
-
-    <div class="category-card">
-      <i class="bi bi-phone"></i>
-      <h3>Mobiles</h3>
-      <p>Latest Smartphones</p>
-    </div>
-
-    <div class="category-card">
-      <i class="bi bi-laptop"></i>
-      <h3>Laptops</h3>
-      <p>Powerful Performance</p>
-    </div>
-
-    <div class="category-card">
-      <i class="bi bi-headphones"></i>
-      <h3>Headphones</h3>
-      <p>Premium Sound</p>
-    </div>
-
-    <div class="category-card">
-      <i class="bi bi-tv"></i>
-      <h3>Televisions</h3>
-      <p>Entertainment</p>
-    </div>
-
-    <div class="category-card">
-      <i class="bi bi-smartwatch"></i>
-      <h3>Smart Watches</h3>
-      <p>Stay Connected</p>
-    </div>
-
-    <div class="category-card">
-      <i class="bi bi-camera"></i>
-      <h3>Cameras</h3>
-      <p>Capture Moments</p>
-    </div>
-
+    <div class="category-card" routerLink="/products"><i class="bi bi-phone"></i><h3>Mobiles</h3><p>Latest Smartphones</p></div>
+    <div class="category-card" routerLink="/products"><i class="bi bi-laptop"></i><h3>Laptops</h3><p>Powerful Performance</p></div>
+    <div class="category-card" routerLink="/products"><i class="bi bi-headphones"></i><h3>Headphones</h3><p>Premium Sound</p></div>
+    <div class="category-card" routerLink="/products"><i class="bi bi-tv"></i><h3>Televisions</h3><p>Entertainment</p></div>
+    <div class="category-card" routerLink="/products"><i class="bi bi-smartwatch"></i><h3>Smart Watches</h3><p>Stay Connected</p></div>
+    <div class="category-card" routerLink="/products"><i class="bi bi-camera"></i><h3>Cameras</h3><p>Capture Moments</p></div>
   </div>
-
 </section>
-
 
 <!-- BEST SELLING PRODUCTS -->
 <section class="products-section">
-
   <div class="section-heading">
     <h2>Best Selling Products</h2>
     <p>Explore our most popular electronics</p>
   </div>
-
   <div class="product-grid">
-
-    <div class="product-card">
-      <img src="https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=500"
-           alt="Smartphone">
-
+    <div class="product-card" *ngFor="let product of bestSellingProducts()">
+      <img [src]="product.image" [alt]="product.name">
       <div class="product-info">
-        <span class="product-category">Smartphones</span>
-        <h3>Premium Smartphone</h3>
-        <div class="price">₹24,999</div>
-        <button>Add to Cart</button>
+        <span class="product-category">{{ product.category }}</span>
+        <h3>{{ product.name }}</h3>
+        <div class="price">₹{{ product.price | number }}</div>
+        <button (click)="addToCart(product)">Add to Cart</button>
       </div>
     </div>
-
-    <div class="product-card">
-      <img src="https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=500"
-           alt="Laptop">
-
-      <div class="product-info">
-        <span class="product-category">Laptops</span>
-        <h3>Power Laptop</h3>
-        <div class="price">₹54,999</div>
-        <button>Add to Cart</button>
-      </div>
-    </div>
-
-    <div class="product-card">
-      <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=500"
-           alt="Headphones">
-
-      <div class="product-info">
-        <span class="product-category">Headphones</span>
-        <h3>Wireless Headphones</h3>
-        <div class="price">₹2,499</div>
-        <button>Add to Cart</button>
-      </div>
-    </div>
-
-    <div class="product-card">
-      <img src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500"
-           alt="Smartwatch">
-
-      <div class="product-info">
-        <span class="product-category">Smart Watches</span>
-        <h3>Smart Watch Pro</h3>
-        <div class="price">₹3,999</div>
-        <button>Add to Cart</button>
-      </div>
-    </div>
-
   </div>
-
 </section>
