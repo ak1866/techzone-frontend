@@ -1,20 +1,20 @@
-// 3. src/app/pages/admin/admin.scss
 .admin-page {
   max-width: 1200px;
-  margin: 30px auto;
+  margin: 28px auto;
   padding: 0 20px;
 
   h1 {
     font-size: 28px;
+    font-weight: 700;
     color: #0f172a;
     margin-bottom: 24px;
   }
 
   .stats-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 20px;
-    margin-bottom: 32px;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 28px;
 
     .stat-card {
       background: #ffffff;
@@ -30,7 +30,7 @@
       }
 
       p {
-        font-size: 28px;
+        font-size: 26px;
         font-weight: 700;
         color: #2563eb;
         margin: 0;
@@ -43,10 +43,12 @@
     border: 1px solid #e2e8f0;
     border-radius: 12px;
     padding: 24px;
-    margin-bottom: 32px;
+    margin-bottom: 28px;
+    overflow: hidden;
 
     h2 {
       font-size: 20px;
+      font-weight: 700;
       color: #1e293b;
       margin-bottom: 16px;
     }
@@ -57,26 +59,39 @@
     grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
     gap: 14px;
 
-    input, select, textarea {
-      padding: 10px 12px;
+    input,
+    select,
+    textarea {
+      width: 100%;
+      padding: 11px 12px;
       border: 1px solid #cbd5e1;
       border-radius: 8px;
       font-size: 14px;
     }
 
+    .file-upload-box {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #334155;
+    }
+
     textarea {
       grid-column: 1 / -1;
-      min-height: 80px;
+      min-height: 85px;
     }
 
     button {
       grid-column: 1 / -1;
-      padding: 12px;
+      padding: 13px;
       background: #2563eb;
       color: #ffffff;
       border: none;
       border-radius: 8px;
-      font-weight: 600;
+      font-weight: 700;
+      font-size: 15px;
       cursor: pointer;
 
       &:hover {
@@ -85,15 +100,21 @@
     }
   }
 
+  /* Horizontal scroll wrapper behavior for mobile tables */
   table {
+    display: block;
     width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
     border-collapse: collapse;
 
-    th, td {
+    th,
+    td {
       padding: 12px;
       text-align: left;
       border-bottom: 1px solid #e2e8f0;
       font-size: 14px;
+      white-space: nowrap;
     }
 
     th {
@@ -114,6 +135,31 @@
       &:hover {
         background: #fecaca;
       }
+    }
+  }
+}
+
+@media (max-width: 600px) {
+  .admin-page {
+    margin: 18px auto;
+    padding: 0 14px;
+
+    h1 {
+      font-size: 22px;
+      margin-bottom: 16px;
+    }
+
+    .admin-section {
+      padding: 16px;
+      margin-bottom: 20px;
+
+      h2 {
+        font-size: 18px;
+      }
+    }
+
+    .product-form {
+      grid-template-columns: 1fr;
     }
   }
 }
