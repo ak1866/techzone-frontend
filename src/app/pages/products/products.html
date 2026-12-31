@@ -1,122 +1,125 @@
-<!-- src/app/pages/products/products.html -->
 <section class="products-page">
-
   <div class="page-heading">
     <h1>Explore Electronics</h1>
     <p>Discover the latest technology at great prices.</p>
   </div>
 
-  <!-- Search and Sorting -->
+  <!-- Compact Filter & Sort Toolbar -->
   <div class="toolbar">
+    <div class="filter-input-box">
+      <i class="bi bi-funnel"></i>
+      <input
+        type="text"
+        placeholder="Filter current results by name or brand..."
+        [ngModel]="searchText()"
+        (ngModelChange)="searchText.set($event)"
+      />
+      <button *ngIf="searchText()" type="button" (click)="searchText.set('')">
+        <i class="bi bi-x"></i>
+      </button>
+    </div>
 
-    <input
-      type="text"
-      placeholder="Search products..."
-      [(ngModel)]="searchText"
-    />
-
-    <select [(ngModel)]="sortOrder">
-      <option value="">Sort By</option>
+    <select [ngModel]="sortOrder()" (ngModelChange)="sortOrder.set($event)">
+      <option value="">Sort By: Featured</option>
       <option value="low">Price: Low to High</option>
       <option value="high">Price: High to Low</option>
+      <option value="rating">Top Rated</option>
     </select>
-
   </div>
 
   <div class="shop-layout">
-
     <!-- Vertical Category Filters -->
     <aside class="filters">
-
       <h3>Categories</h3>
-
       <button
         *ngFor="let category of categories"
         (click)="selectCategory(category)"
-        [class.active]="selectedCategory === category">
-
+        [class.active]="selectedCategory() === category"
+      >
         {{ category }}
-
       </button>
-
     </aside>
 
     <!-- Products Section -->
     <div class="products-content">
-
-      <div class="result-count">
-        Selected Category: {{ selectedCategory }}
-        <br>
-        Products Found: {{ filteredProducts.length }}
+      <div class="result-bar">
+        <span>
+          <strong>{{ selectedCategory() }}</strong> • {{ filteredProducts().length }} products found
+        </span>
+        <button
+          *ngIf="selectedCategory() !== 'All' || searchText() || sortOrder()"
+          type="button"
+          class="reset-chip"
+          (click)="clearFilters()"
+        >
+          Reset Filters ✕
+        </button>
       </div>
 
-      <div class="product-grid">
+      <!-- Shimmer Skeleton Cards While Loading -->
+      <div class="product-grid" *ngIf="isLoading()">
+        <div class="skeleton-card" *ngFor="let s of skeletons">
+          <div class="sk-img shimmer"></div>
+          <div class="sk-body">
+            <div class="sk-line short shimmer"></div>
+            <div class="sk-line shimmer"></div>
+            <div class="sk-line medium shimmer"></div>
+            <div class="sk-btn shimmer"></div>
+          </div>
+        </div>
+      </div>
 
+      <!-- Real Product Cards -->
+      <div class="product-grid" *ngIf="!isLoading()">
         <div
           class="product-card"
-          *ngFor="let product of filteredProducts"
+          *ngFor="let product of filteredProducts()"
           [routerLink]="['/products', product.id]"
-          style="cursor: pointer;">
-
-          <img
-            [src]="product.image"
-            [alt]="product.name"
-          >
-
-          <div class="product-info">
-
-            <span class="category">
-              {{ product.category }}
-            </span>
-
-            <h3>{{ product.name }}</h3>
-
-            <p class="brand">
-              {{ product.brand }}
-            </p>
-
-            <div class="rating">
-              ⭐ {{ product.rating }}
-            </div>
-
-            <div class="price">
-              ₹{{ product.price | number }}
-            </div>
-
-            <a
-              [routerLink]="['/products', product.id]"
-              (click)="$event.stopPropagation()"
-              class="view-details-btn">
-              View Details
-            </a>
-
-            <button
-              class="cart-btn"
-              (click)="$event.stopPropagation(); addToCart(product)">
-              <i class="bi bi-cart3"></i>
-              Add to Cart
-            </button>
-
-            <button
-              class="wishlist-btn"
-              (click)="$event.stopPropagation(); addToWishlist(product)">
-              <i class="bi bi-heart"></i>
-              Wishlist
-            </button>
-
+          (mouseenter)="productService.prefetchProduct(product.id)"
+        >
+          <div class="img-wrap">
+            <img [src]="product.image" [alt]="product.name" loading="lazy" />
           </div>
 
-        </div>
+          <div class="product-info">
+            <div class="meta-top">
+              <span class="category">{{ product.category }}</span>
+              <span class="rating">⭐ {{ product.rating }}</span>
+            </div>
 
+            <h3>{{ product.name }}</h3>
+            <p class="brand">{{ product.brand }}</p>
+
+            <div class="price">₹{{ product.price | number }}</div>
+
+            <div class="card-actions">
+              <button
+                type="button"
+                class="cart-btn"
+                (click)="$event.stopPropagation(); addToCart(product)"
+              >
+                <i class="bi bi-cart3"></i>
+                Add to Cart
+              </button>
+
+              <button
+                type="button"
+                class="wishlist-icon-btn"
+                aria-label="Add to wishlist"
+                (click)="$event.stopPropagation(); addToWishlist(product)"
+              >
+                <i class="bi bi-heart"></i>
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
 
-      <!-- No Products Message -->
-      <p *ngIf="filteredProducts.length === 0">
-        No products found.
-      </p>
-
+      <!-- Empty State -->
+      <div class="empty-state" *ngIf="!isLoading() && filteredProducts().length === 0">
+        <p>No products match your current filter.</p>
+        <button type="button" (click)="clearFilters()">Show All Products</button>
+      </div>
     </div>
-
   </div>
-
 </section>

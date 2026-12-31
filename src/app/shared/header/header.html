@@ -1,29 +1,67 @@
-<!-- 3. src/app/shared/header/header.html -->
 <div class="top-bar">
   Free Delivery on Orders Above ₹999 | Latest Electronics at Best Prices
 </div>
 
 <header class="main-header">
-
   <div class="logo">
     <a routerLink="/">TECHZONE</a>
   </div>
 
-  <div class="search-box">
-    <input
-      type="text"
-      placeholder="Search mobiles, laptops, headphones..."
-      #searchInput
-      (keyup.enter)="searchProducts(searchInput.value)"
-    >
+  <div class="search-wrapper">
+    <div class="search-box">
+      <input
+        type="text"
+        placeholder="Search mobiles, laptops, headphones..."
+        [value]="searchQuery()"
+        (input)="onSearchInput($any($event.target).value)"
+        (focus)="showSuggestions.set(searchQuery().trim().length > 0)"
+        (keyup.enter)="searchProducts(searchQuery())"
+      />
 
-    <button (click)="searchProducts(searchInput.value)">
-      <i class="bi bi-search"></i>
-    </button>
+      <button
+        *ngIf="searchQuery()"
+        type="button"
+        class="clear-search-btn"
+        aria-label="Clear search"
+        (click)="clearSearch()"
+      >
+        <i class="bi bi-x-lg"></i>
+      </button>
+
+      <button type="button" class="submit-search-btn" (click)="searchProducts(searchQuery())">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+
+    <!-- Live Predictive Search Dropdown -->
+    <div class="search-dropdown" *ngIf="showSuggestions()">
+      <ng-container *ngIf="liveResults().length > 0; else noMatch">
+        <div
+          class="suggestion-item"
+          *ngFor="let item of liveResults()"
+          (mouseenter)="productService.prefetchProduct(item.id)"
+          (click)="selectSuggestion(item)"
+        >
+          <img [src]="item.image" [alt]="item.name" />
+          <div class="suggestion-meta">
+            <span class="suggestion-title">{{ item.name }}</span>
+            <span class="suggestion-sub">{{ item.brand }} • {{ item.category }}</span>
+          </div>
+          <span class="suggestion-price">₹{{ item.price | number }}</span>
+        </div>
+
+        <button type="button" class="view-all-results" (click)="searchProducts(searchQuery())">
+          View all results for "{{ searchQuery() }}" →
+        </button>
+      </ng-container>
+
+      <ng-template #noMatch>
+        <div class="no-suggestion">No instant matches for "{{ searchQuery() }}"</div>
+      </ng-template>
+    </div>
   </div>
 
   <div class="header-actions">
-
     <a *ngIf="!authService.isLoggedIn()" routerLink="/login">
       <i class="bi bi-person"></i>
       <span>Account</span>
@@ -51,50 +89,92 @@
       <span>Wishlist</span>
     </a>
 
-    <a routerLink="/cart">
+    <button type="button" class="cart-trigger" (click)="cartService.openDrawer()">
       <i class="bi bi-cart3"></i>
-      <span>Cart ({{ cartService.getCartCount() }})</span>
-    </a>
-
+      <span>Cart ({{ cartService.cartCount() }})</span>
+    </button>
   </div>
-
 </header>
 
 <nav class="category-nav">
-
-  <a routerLink="/products"
-     [queryParams]="{category: 'All'}">
-    All Products
+  <a
+    *ngFor="let cat of categories"
+    routerLink="/products"
+    [queryParams]="{ category: cat }"
+    routerLinkActive="active-cat"
+  >
+    {{ cat === 'All' ? 'All Products' : cat }}
   </a>
-
-  <a routerLink="/products"
-     [queryParams]="{category: 'Mobiles'}">
-    Mobiles
-  </a>
-
-  <a routerLink="/products"
-     [queryParams]="{category: 'Laptops'}">
-    Laptops
-  </a>
-
-  <a routerLink="/products"
-     [queryParams]="{category: 'Televisions'}">
-    Televisions
-  </a>
-
-  <a routerLink="/products"
-     [queryParams]="{category: 'Headphones'}">
-    Headphones
-  </a>
-
-  <a routerLink="/products"
-     [queryParams]="{category: 'Smart Watches'}">
-    Smart Watches
-  </a>
-
-  <a routerLink="/products"
-     [queryParams]="{category: 'Accessories'}">
-    Accessories
-  </a>
-
 </nav>
+
+<!-- Slide-Over Mini-Cart Drawer -->
+<div
+  class="drawer-backdrop"
+  [class.open]="cartService.isDrawerOpen()"
+  (click)="cartService.closeDrawer()"
+></div>
+
+<aside class="mini-cart-drawer" [class.open]="cartService.isDrawerOpen()" aria-label="Shopping Cart">
+  <div class="drawer-header">
+    <h3>Your Cart ({{ cartService.cartCount() }})</h3>
+    <button type="button" class="close-drawer" (click)="cartService.closeDrawer()">
+      <i class="bi bi-x-lg"></i>
+    </button>
+  </div>
+
+  <div class="shipping-banner" *ngIf="cartService.cartCount() > 0">
+    <span *ngIf="freeDeliveryRemaining() > 0">
+      Add <strong>₹{{ freeDeliveryRemaining() | number }}</strong> more for <strong>Free Delivery</strong>
+    </span>
+    <span *ngIf="freeDeliveryRemaining() === 0" class="unlocked">
+      <i class="bi bi-check-circle-fill"></i> You unlocked <strong>Free Express Delivery!</strong>
+    </span>
+    <div class="progress-track">
+      <div
+        class="progress-fill"
+        [style.width.%]="(cartService.cartSubtotal() / 999) * 100 > 100 ? 100 : (cartService.cartSubtotal() / 999) * 100"
+      ></div>
+    </div>
+  </div>
+
+  <div class="drawer-body">
+    <div class="empty-drawer" *ngIf="cartService.cartCount() === 0">
+      <i class="bi bi-bag-x"></i>
+      <p>Your cart is currently empty.</p>
+      <a routerLink="/products" (click)="cartService.closeDrawer()" class="browse-btn">
+        Explore Gadgets
+      </a>
+    </div>
+
+    <div class="drawer-item" *ngFor="let item of cartService.itemsSignal()">
+      <img [src]="item.product.image" [alt]="item.product.name" />
+      <div class="drawer-item-info">
+        <h4>{{ item.product.name }}</h4>
+        <p class="drawer-item-price">₹{{ item.product.price | number }} × {{ item.quantity }}</p>
+      </div>
+      <button
+        type="button"
+        class="remove-item-btn"
+        aria-label="Remove item"
+        (click)="cartService.removeFromCart(item.product.id)"
+      >
+        <i class="bi bi-trash3"></i>
+      </button>
+    </div>
+  </div>
+
+  <div class="drawer-footer" *ngIf="cartService.cartCount() > 0">
+    <div class="subtotal-row">
+      <span>Subtotal</span>
+      <strong>₹{{ cartService.cartSubtotal() | number }}</strong>
+    </div>
+    <div class="drawer-actions">
+      <a routerLink="/cart" (click)="cartService.closeDrawer()" class="view-cart-btn">
+        View Full Cart
+      </a>
+      <a routerLink="/checkout" (click)="cartService.closeDrawer()" class="checkout-btn">
+        Checkout Now
+      </a>
+    </div>
+  </div>
+</aside>

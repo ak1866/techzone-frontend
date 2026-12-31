@@ -1,11 +1,4 @@
-// src/app/pages/products/products.ts
-import {
-  Component,
-  OnInit,
-  OnDestroy,
-  ChangeDetectorRef
-} from '@angular/core';
-
+import { Component, OnInit, OnDestroy, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink, ActivatedRoute } from '@angular/router';
@@ -24,97 +17,103 @@ import { Product } from '../../core/models/product.model';
   styleUrl: './products.scss'
 })
 export class Products implements OnInit, OnDestroy {
-
-  searchText = '';
-  selectedCategory = 'All';
-  sortOrder = '';
-  products: Product[] = [];
+  readonly searchText = signal('');
+  readonly selectedCategory = signal('All');
+  readonly sortOrder = signal('');
+  readonly isLoading = signal(true);
+  readonly skeletons = [1, 2, 3, 4, 5, 6];
 
   private routeSubscription?: Subscription;
 
-  categories = [
+  // Aligned in the exact same order as the top navigation bar
+  readonly categories = [
     'All',
     'Mobiles',
     'Laptops',
+    'Televisions',
     'Headphones',
     'Smart Watches',
-    'Televisions',
     'Accessories'
   ];
 
-  constructor(
-    private route: ActivatedRoute,
-    private cdr: ChangeDetectorRef,
-    private cartService: CartService,
-    private productService: ProductService,
-    private wishlistService: WishlistService
-  ) {}
+  readonly filteredProducts = computed(() => {
+    const category = this.selectedCategory();
+    const query = this.searchText().trim().toLowerCase();
+    const sort = this.sortOrder();
 
-  ngOnInit() {
-    this.productService.getProducts().subscribe({
-      next: (data) => {
-        this.products = data;
-        this.cdr.detectChanges();
-      },
-      error: (err: any) => console.error('Error fetching products:', err)
-    });
-
-    this.routeSubscription = this.route.queryParamMap.subscribe(params => {
-      const category = params.get('category') || 'All';
-      const search = params.get('search') || '';
-
-      this.updateCategory(category);
-      this.searchText = search;
-      this.cdr.detectChanges();
-    });
-  }
-
-  ngOnDestroy() {
-    this.routeSubscription?.unsubscribe();
-  }
-
-  updateCategory(category: string) {
-    if (this.categories.includes(category)) {
-      this.selectedCategory = category;
-    } else {
-      this.selectedCategory = 'All';
-    }
-  }
-
-  selectCategory(category: string) {
-    this.selectedCategory = category;
-  }
-
-  addToCart(product: Product) {
-    this.cartService.addToCart(product, 1);
-  }
-
-  addToWishlist(product: Product) {
-    this.wishlistService.addToWishlist(product);
-  }
-
-  get filteredProducts() {
-    let result = this.products.filter(product => {
+    let result = this.productService.products().filter((product) => {
       const matchesCategory =
-        this.selectedCategory === 'All' ||
-        (product.category || '').trim().toLowerCase() ===
-        this.selectedCategory.trim().toLowerCase();
+        category === 'All' ||
+        (product.category || '').trim().toLowerCase() === category.trim().toLowerCase();
 
       const matchesSearch =
-        product.name.toLowerCase().includes(this.searchText.toLowerCase()) ||
-        product.brand.toLowerCase().includes(this.searchText.toLowerCase());
+        !query ||
+        product.name.toLowerCase().includes(query) ||
+        product.brand.toLowerCase().includes(query);
 
       return matchesCategory && matchesSearch;
     });
 
-    if (this.sortOrder === 'low') {
+    if (sort === 'low') {
       result = [...result].sort((a, b) => a.price - b.price);
-    }
-
-    if (this.sortOrder === 'high') {
+    } else if (sort === 'high') {
       result = [...result].sort((a, b) => b.price - a.price);
+    } else if (sort === 'rating') {
+      result = [...result].sort((a, b) => (b.rating || 0) - (a.rating || 0));
     }
 
     return result;
+  });
+
+  constructor(
+    private route: ActivatedRoute,
+    private cartService: CartService,
+    public productService: ProductService,
+    private wishlistService: WishlistService
+  ) {}
+
+  ngOnInit(): void {
+    // If cached products already exist, skip skeleton flicker completely
+    if (this.productService.products().length > 0) {
+      this.isLoading.set(false);
+    }
+
+    this.productService.getProducts().subscribe({
+      next: () => this.isLoading.set(false),
+      error: (err) => {
+        console.error('Error fetching products:', err);
+        this.isLoading.set(false);
+      }
+    });
+
+    this.routeSubscription = this.route.queryParamMap.subscribe((params) => {
+      const category = params.get('category') || 'All';
+      const search = params.get('search') || '';
+      this.selectedCategory.set(this.categories.includes(category) ? category : 'All');
+      this.searchText.set(search);
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.routeSubscription?.unsubscribe();
+  }
+
+  selectCategory(category: string): void {
+    this.selectedCategory.set(category);
+  }
+
+  clearFilters(): void {
+    this.selectedCategory.set('All');
+    this.searchText.set('');
+    this.sortOrder.set('');
+  }
+
+  addToCart(product: Product): void {
+    this.cartService.addToCart(product, 1);
+  }
+
+  addToWishlist(product: Product): void {
+    this.wishlistService.addToWishlist(product);
+    this.cartService.showToast(`Saved "${product.name}" to wishlist`);
   }
 }

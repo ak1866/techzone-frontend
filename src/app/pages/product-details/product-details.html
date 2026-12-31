@@ -1,104 +1,135 @@
-<div *ngIf="loading()" class="not-found">
-  <h2>Loading product details...</h2>
+<!-- Shimmer Skeleton Loader -->
+<div *ngIf="loading()" class="details-page">
+  <div class="product-details-container">
+    <div class="sk-photo shimmer"></div>
+    <div class="sk-info">
+      <div class="sk-line short shimmer"></div>
+      <div class="sk-title shimmer"></div>
+      <div class="sk-line medium shimmer"></div>
+      <div class="sk-price shimmer"></div>
+      <div class="sk-block shimmer"></div>
+      <div class="sk-btn shimmer"></div>
+    </div>
+  </div>
 </div>
 
+<!-- Product Content -->
 <div *ngIf="!loading() && product() as p; else notFoundBlock" class="details-page">
-
   <div class="breadcrumb">
     <a routerLink="/">Home</a> /
-    <a routerLink="/products">{{ p.category }}</a> /
-    {{ p.name }}
+    <a routerLink="/products" [queryParams]="{ category: p.category }">{{ p.category }}</a> /
+    <span>{{ p.name }}</span>
   </div>
 
   <div class="product-details-container">
-
-    <div class="product-image">
-      <img [src]="p.image" [alt]="p.name">
+    <!-- Interactive Hover-Zoom Image Frame -->
+    <div
+      class="product-image"
+      (mousemove)="onImageMouseMove($event)"
+      (mouseleave)="onImageMouseLeave()"
+    >
+      <img
+        [src]="p.image"
+        [alt]="p.name"
+        [style.transformOrigin]="zoomOrigin()"
+        [class.zoomed]="isZoomed()"
+      />
+      <span class="zoom-hint"><i class="bi bi-zoom-in"></i> Hover to zoom</span>
     </div>
 
     <div class="product-information">
-
-      <span class="brand">{{ p.brand }}</span>
+      <div class="top-meta-row">
+        <span class="brand">{{ p.brand }}</span>
+        <span class="stock-pill"><i class="bi bi-check-circle-fill"></i> In Stock</span>
+      </div>
 
       <h1>{{ p.name }}</h1>
 
       <div class="rating">
         ⭐ {{ p.rating }}
-        <span>({{ p.reviews }} Reviews)</span>
+        <span>({{ p.reviews }} Verified Reviews)</span>
       </div>
 
       <div class="price-section">
-
-        <span class="current-price">
-          ₹{{ p.price | number }}
-        </span>
-
-        <span class="original-price">
+        <span class="current-price">₹{{ p.price | number }}</span>
+        <span class="original-price" *ngIf="p.originalPrice > p.price">
           ₹{{ p.originalPrice | number }}
         </span>
-
-        <span class="discount">
-          {{ ((p.originalPrice - p.price) / p.originalPrice * 100) | number:'1.0-0' }}% OFF
+        <span class="discount" *ngIf="p.originalPrice > p.price">
+          {{ (((p.originalPrice - p.price) / p.originalPrice) * 100) | number:'1.0-0' }}% OFF
         </span>
-
       </div>
 
-      <p class="description">
-        {{ p.description }}
-      </p>
+      <p class="description">{{ p.description }}</p>
 
-      <h3>Key Features</h3>
-
-      <ul>
-        <li *ngFor="let feature of p.features">
-          {{ feature }}
-        </li>
-      </ul>
+      <ng-container *ngIf="p.features?.length">
+        <h3>Key Features</h3>
+        <ul>
+          <li *ngFor="let feature of p.features">{{ feature }}</li>
+        </ul>
+      </ng-container>
 
       <div class="quantity-section">
-
         <span>Quantity:</span>
-
-        <button (click)="decreaseQuantity()">−</button>
-
-        <span class="quantity">{{ quantity() }}</span>
-
-        <button (click)="increaseQuantity()">+</button>
-
+        <div class="stepper">
+          <button type="button" (click)="decreaseQuantity()">−</button>
+          <span class="quantity">{{ quantity() }}</span>
+          <button type="button" (click)="increaseQuantity()">+</button>
+        </div>
       </div>
 
       <div class="action-buttons">
-
-        <button class="cart-button" (click)="addToCart()">
+        <button type="button" class="cart-button" (click)="addToCart()">
           <i class="bi bi-cart3"></i>
           Add to Cart
         </button>
 
+        <button type="button" class="buy-now-button" (click)="buyNow()">
+          <i class="bi bi-lightning-charge-fill"></i>
+          Buy Now
+        </button>
+
+        <button
+          type="button"
+          class="wishlist-button"
+          aria-label="Save to wishlist"
+          (click)="addToWishlist()"
+        >
+          <i class="bi bi-heart"></i>
+        </button>
       </div>
 
       <div class="delivery-info">
-        <p><i class="bi bi-truck"></i> Free Delivery Available</p>
-        <p><i class="bi bi-shield-check"></i> Secure Payment</p>
-        <p><i class="bi bi-arrow-repeat"></i> Easy Returns</p>
+        <p><i class="bi bi-truck"></i> Free Express Delivery on orders above ₹999</p>
+        <p><i class="bi bi-shield-check"></i> 100% Genuine Brand Warranty</p>
+        <p><i class="bi bi-arrow-repeat"></i> 7-Day Hassle-Free Replacement</p>
       </div>
-
     </div>
-
   </div>
 
-  <div class="specifications">
-
+  <div class="specifications" *ngIf="p.specifications?.length">
     <h2>Product Specifications</h2>
-
     <table>
       <tr *ngFor="let spec of p.specifications">
         <td>{{ spec.key }}</td>
         <td>{{ spec.value }}</td>
       </tr>
     </table>
-
   </div>
 
+  <!-- Sticky Mobile Bottom Buy Bar -->
+  <div class="mobile-sticky-bar">
+    <div class="sticky-price">
+      <small>Total</small>
+      <strong>₹{{ (p.price * quantity()) | number }}</strong>
+    </div>
+    <button type="button" class="sticky-cart-btn" (click)="addToCart()">
+      <i class="bi bi-cart3"></i> Add to Cart
+    </button>
+    <button type="button" class="sticky-buy-btn" (click)="buyNow()">
+      Buy Now
+    </button>
+  </div>
 </div>
 
 <ng-template #notFoundBlock>
