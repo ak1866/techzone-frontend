@@ -1,7 +1,7 @@
 import { Injectable, Inject, PLATFORM_ID, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { Observable, of, tap } from 'rxjs';
+import { Observable, of, tap, shareReplay, finalize } from 'rxjs';
 import { Product } from '../models/product.model';
 import { environment } from '../../../environments/environment';
 
@@ -12,6 +12,7 @@ export class ProductService {
   private apiUrl = `${environment.apiUrl}/products`;
   private readonly cacheKey = 'techzone-products-cache-v1';
   private cachedProducts: Product[] | null = null;
+  private inFlightRequest$: Observable<Product[]> | null = null;
   private isRefreshing = false;
 
   // Shared reactive catalog for instant header search & filtering
@@ -54,6 +55,7 @@ export class ProductService {
 
   private clearCache(): void {
     this.cachedProducts = null;
+    this.inFlightRequest$ = null;
     if (isPlatformBrowser(this.platformId)) {
       localStorage.removeItem(this.cacheKey);
     }
@@ -66,9 +68,20 @@ export class ProductService {
       return of(this.cachedProducts);
     }
 
-    return this.http.get<Product[]>(this.apiUrl).pipe(
-      tap((products) => this.saveToStorage(products))
+    // Deduplicate concurrent HTTP requests on initial cold load
+    if (!forceRefresh && this.inFlightRequest$) {
+      return this.inFlightRequest$;
+    }
+
+    this.inFlightRequest$ = this.http.get<Product[]>(this.apiUrl).pipe(
+      tap((products) => this.saveToStorage(products)),
+      shareReplay(1),
+      finalize(() => {
+        this.inFlightRequest$ = null;
+      })
     );
+
+    return this.inFlightRequest$;
   }
 
   private refreshInBackground(): void {

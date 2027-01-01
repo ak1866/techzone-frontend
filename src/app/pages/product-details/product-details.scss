@@ -1,7 +1,4 @@
 
-/* ==========================================
-   PREMIUM RESPONSIVE PRODUCT DETAILS
-========================================== */
 
 :host {
   display: block;
@@ -614,15 +611,13 @@
   }
 }
 
-/* MOBILE STICKY BAR */
+
 
 .mobile-sticky-bar {
   display: none;
 }
 
-/* ==========================================
-   TABLET - 769px TO 1024px
-========================================== */
+
 
 @media (max-width: 1024px) {
   .details-page {
@@ -647,9 +642,7 @@
   }
 }
 
-/* ==========================================
-   MOBILE - BELOW 768px
-========================================== */
+
 
 @media (max-width: 768px) {
   .details-page {
@@ -728,7 +721,6 @@
     margin: 17px 0;
   }
 
-  /* Regular buttons hidden because sticky bar is used */
   .action-buttons {
     display: none;
   }
@@ -751,8 +743,6 @@
       font-size: 11px;
     }
   }
-
-  /* MOBILE PURCHASE BAR */
 
   .mobile-sticky-bar {
     position: fixed;
@@ -821,10 +811,6 @@
   }
 }
 
-/* ==========================================
-   SMALL MOBILE - BELOW 380px
-========================================== */
-
 @media (max-width: 380px) {
   .details-page {
     padding-left: 9px;
@@ -860,9 +846,6 @@
     }
   }
 }
-
-/* ACCESSIBILITY */
-
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
