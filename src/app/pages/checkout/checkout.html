@@ -16,9 +16,13 @@
           <input
             type="text"
             name="fullName"
+            #fullName="ngModel"
             [(ngModel)]="customer.fullName"
             placeholder="Enter your full name"
             required>
+          <small *ngIf="(fullName.touched || showErrors) && !customer.fullName.trim()" style="color: #dc2626; font-size: 12px; display: block; margin-top: 4px;">
+            Full name is required.
+          </small>
         </div>
 
         <div class="form-row">
@@ -28,9 +32,14 @@
             <input
               type="email"
               name="email"
+              #email="ngModel"
               [(ngModel)]="customer.email"
               placeholder="Enter email"
+              pattern="^[^\s@]+@[^\s@]+\.[^\s@]+$"
               required>
+            <small *ngIf="(email.touched || showErrors) && !isEmailValid" style="color: #dc2626; font-size: 12px; display: block; margin-top: 4px;">
+              Enter a valid email address (e.g., name@gmail.com).
+            </small>
           </div>
 
           <div class="form-group">
@@ -38,10 +47,15 @@
             <input
               type="tel"
               name="phone"
+              #phone="ngModel"
               [(ngModel)]="customer.phone"
-              placeholder="Enter mobile number"
+              placeholder="10-digit mobile number"
+              maxlength="10"
               pattern="[0-9]{10}"
               required>
+            <small *ngIf="(phone.touched || showErrors) && !isPhoneValid" style="color: #dc2626; font-size: 12px; display: block; margin-top: 4px;">
+              Mobile number must be exactly 10 digits (currently {{ customer.phone.trim().length }}).
+            </small>
           </div>
 
         </div>
@@ -50,9 +64,13 @@
           <label>Full Address</label>
           <textarea
             name="address"
+            #address="ngModel"
             [(ngModel)]="customer.address"
             placeholder="House number, street, area"
             required></textarea>
+          <small *ngIf="(address.touched || showErrors) && !customer.address.trim()" style="color: #dc2626; font-size: 12px; display: block; margin-top: 4px;">
+            Full delivery address is required.
+          </small>
         </div>
 
         <div class="form-row">
@@ -62,9 +80,13 @@
             <input
               type="text"
               name="city"
+              #city="ngModel"
               [(ngModel)]="customer.city"
               placeholder="City"
               required>
+            <small *ngIf="(city.touched || showErrors) && !customer.city.trim()" style="color: #dc2626; font-size: 12px; display: block; margin-top: 4px;">
+              City is required.
+            </small>
           </div>
 
           <div class="form-group">
@@ -72,9 +94,13 @@
             <input
               type="text"
               name="state"
+              #state="ngModel"
               [(ngModel)]="customer.state"
               placeholder="State"
               required>
+            <small *ngIf="(state.touched || showErrors) && !customer.state.trim()" style="color: #dc2626; font-size: 12px; display: block; margin-top: 4px;">
+              State is required.
+            </small>
           </div>
 
         </div>
@@ -84,10 +110,15 @@
           <input
             type="text"
             name="pincode"
+            #pincode="ngModel"
             [(ngModel)]="customer.pincode"
-            placeholder="6 digit PIN code"
+            placeholder="6-digit PIN code"
+            maxlength="6"
             pattern="[0-9]{6}"
             required>
+          <small *ngIf="(pincode.touched || showErrors) && !isPincodeValid" style="color: #dc2626; font-size: 12px; display: block; margin-top: 4px;">
+            PIN code must be exactly 6 digits (currently {{ customer.pincode.trim().length }}).
+          </small>
         </div>
 
         <!-- PAYMENT -->
@@ -113,7 +144,7 @@
             UPI Payment (GPay / PhonePe / Paytm)
           </label>
 
-          <!-- ZOMATO-STYLE INLINE UPI BOX -->
+          <!-- INLINE UPI BOX -->
           <div *ngIf="paymentMethod === 'UPI'" style="padding: 16px; margin: 4px 0 12px 0; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px;">
             <label style="display: block; font-size: 13px; font-weight: 600; color: #0f172a; margin-bottom: 8px;">
               Enter your UPI ID
@@ -129,12 +160,15 @@
               <button
                 type="button"
                 (click)="payWithUpiId()"
-                [disabled]="isProcessing || isUpiPaid || !isDeliveryValid"
+                [disabled]="isProcessing || isUpiPaid"
                 [style.background]="isUpiPaid ? '#16a34a' : '#0f172a'"
                 style="padding: 10px 20px; color: #ffffff; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; white-space: nowrap;">
-                {{ isUpiPaid ? '✓ Paid ₹' + (subtotal | number) : (isProcessing ? 'Approve on App...' : 'Pay ₹' + (subtotal | number)) }}
+                {{ isUpiPaid ? '✓ Paid ₹' + (subtotal | number) : (isProcessing ? 'Connecting...' : 'Pay ₹' + (subtotal | number)) }}
               </button>
             </div>
+            <small *ngIf="upiError" style="color: #dc2626; font-size: 12px; display: block; margin-top: 6px;">
+              {{ upiError }}
+            </small>
             <p *ngIf="!isUpiPaid" style="margin: 8px 0 0 0; font-size: 12px; color: #64748b;">
               Complete the UPI payment above to unlock the <strong>Place Order</strong> button.
             </p>
@@ -154,13 +188,11 @@
 
         </div>
 
-        <!-- ALWAYS VISIBLE: Disabled until delivery details & UPI payment pass -->
+        <!-- PLACE ORDER BUTTON -->
         <button
           type="submit"
           class="place-order-btn"
-          [disabled]="!canPlaceOrder"
-          [style.opacity]="canPlaceOrder ? '1' : '0.5'"
-          [style.cursor]="canPlaceOrder ? 'pointer' : 'not-allowed'">
+          [style.opacity]="canPlaceOrder ? '1' : '0.6'">
           Place Order
         </button>
 

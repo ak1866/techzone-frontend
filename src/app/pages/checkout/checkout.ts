@@ -29,6 +29,8 @@ export class Checkout {
 
   paymentMethod = 'COD';
   upiId = '';
+  upiError = '';
+  showErrors = false;
   isProcessing = false;
   isUpiPaid = false;
   verifiedPaymentId: string | null = null;
@@ -47,16 +49,28 @@ export class Checkout {
     );
   }
 
+  get isEmailValid(): boolean {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.customer.email.trim());
+  }
+
+  get isPhoneValid(): boolean {
+    return /^[0-9]{10}$/.test(this.customer.phone.trim());
+  }
+
+  get isPincodeValid(): boolean {
+    return /^[0-9]{6}$/.test(this.customer.pincode.trim());
+  }
+
   get isDeliveryValid(): boolean {
     return (
       this.cartService.getCartItems().length > 0 &&
       !!this.customer.fullName.trim() &&
-      !!this.customer.email.trim() &&
-      /^[0-9]{10}$/.test(this.customer.phone.trim()) &&
+      this.isEmailValid &&
+      this.isPhoneValid &&
       !!this.customer.address.trim() &&
       !!this.customer.city.trim() &&
       !!this.customer.state.trim() &&
-      /^[0-9]{6}$/.test(this.customer.pincode.trim())
+      this.isPincodeValid
     );
   }
 
@@ -86,8 +100,27 @@ export class Checkout {
     });
   }
 
+  private highlightInvalidDelivery(): boolean {
+    if (this.cartService.getCartItems().length === 0) {
+      alert('Your cart is empty!');
+      this.router.navigate(['/products']);
+      return false;
+    }
+    if (!this.isDeliveryValid) {
+      this.showErrors = true;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return false;
+    }
+    return true;
+  }
+
   async placeOrder(): Promise<void> {
-    if (!this.canPlaceOrder) return;
+    if (!this.highlightInvalidDelivery()) return;
+
+    if (this.paymentMethod === 'UPI' && !this.isUpiPaid) {
+      this.upiError = 'Please complete your UPI payment above before placing the order.';
+      return;
+    }
 
     if (this.paymentMethod === 'COD') {
       this.saveOrderAndRedirect();
@@ -105,13 +138,11 @@ export class Checkout {
   }
 
   async payWithUpiId(): Promise<void> {
-    if (!this.isDeliveryValid) {
-      alert('Please fill all delivery details correctly first!');
-      return;
-    }
+    this.upiError = '';
+    if (!this.highlightInvalidDelivery()) return;
 
     if (!this.upiId || !this.upiId.includes('@')) {
-      alert('Please enter a valid UPI ID (e.g., yourname@axl)');
+      this.upiError = 'Enter a valid UPI ID (e.g., yourname@axl or name@okicici).';
       return;
     }
 
